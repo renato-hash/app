@@ -19,8 +19,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.miapp.data.OaEntity
+import com.example.miapp.model.ProgresoRemote
 import com.example.miapp.ui.components.AudioDidacticoButton
+import com.example.miapp.viewmodel.ProgresoViewModel
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 
 private data class PreguntaDidactica(
@@ -48,7 +53,8 @@ fun PruebaEstudianteScreen(
         detalleRespuestas: String,
         onCallback: (Boolean, String) -> Unit
     ) -> Unit,
-    onVolver: () -> Unit
+    onVolver: () -> Unit,
+    progresoViewModel: ProgresoViewModel = viewModel()
 ) {
     val context = LocalContext.current
 
@@ -341,14 +347,36 @@ fun PruebaEstudianteScreen(
                             detalles.add("P${idx + 1}: ${if (ok) "Correcta" else "Incorrecta"}")
                         }
 
+                        val detalleFinal = detalles.joinToString(" | ")
+                        val porcentaje = if (preguntas.isNotEmpty()) (correctas * 100) / preguntas.size else 0
+                        val fechaHora = SimpleDateFormat("dd-MM-yyyy HH:mm", Locale.getDefault()).format(Date())
+
                         onGuardarResultado(
                             oaActivo,
                             correctas,
                             preguntas.size,
-                            detalles.joinToString(" | ")
+                            detalleFinal
                         ) { guardoOk, mensaje ->
                             evaluacionEnviada = true
                             mensajeResultado = mensaje
+
+                            if (guardoOk) {
+                                // Envío automático (POST) al microservicio Spring Boot -> MySQL
+                                val progresoRemoto = ProgresoRemote(
+                                    estudianteFicticio = "Estudiante 2°B - N°01",
+                                    codigoOa = oaActivo.codigo,
+                                    tituloOa = oaActivo.titulo,
+                                    asignatura = oaActivo.asignatura,
+                                    intentoNumero = 1,
+                                    puntajeObtenido = correctas,
+                                    puntajeTotal = preguntas.size,
+                                    porcentajeAvance = porcentaje,
+                                    detalleRespuestas = detalleFinal,
+                                    marcaTiempo = fechaHora
+                                )
+                                progresoViewModel.guardarProgreso(progresoRemoto)
+                            }
+
                             if (guardoOk && correctas >= 2) {
                                 mostrarCelebracion = true
                                 if (vozLista) {
@@ -378,7 +406,6 @@ fun PruebaEstudianteScreen(
                 }
             }
 
-            // La animación solo se ejecuta cuando el alumno aprueba
             if (mostrarCelebracion) {
                 LluviaConfeti()
             }

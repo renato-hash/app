@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -53,7 +54,7 @@ fun DocenteHomeScreen(
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "OAs autorizados por UTP: ${oasAutorizados.size} | Evaluaciones locales: ${listaProgreso.size} | Servidor: ${progresosRemotos.size}",
+                            text = "OAs autorizados por UTP: ${oasAutorizados.size} | Local: ${listaProgreso.size} | Servidor: ${progresosRemotos.size}",
                             style = MaterialTheme.typography.bodyMedium
                         )
                         mensajeRemoto?.let { msg ->
@@ -134,21 +135,35 @@ fun DocenteHomeScreen(
                                 modifier = Modifier.fillMaxWidth()
                             )
                             Spacer(modifier = Modifier.height(8.dp))
-                            Button(
-                                onClick = {
-                                    remoto.id?.let { idLong ->
-                                        val actualizado: ProgresoRemote = remoto.copy(
-                                            observacionDocente = obsRemota.ifBlank { "Validado por docente" },
-                                            validadoPorDocente = true
-                                        )
-                                        progresoViewModel.actualizarProgreso(idLong, actualizado)
-                                    }
-                                },
-                                modifier = Modifier.fillMaxWidth()
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Icon(Icons.Default.Done, contentDescription = null)
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text("Validar en Servidor (PUT)")
+                                Button(
+                                    onClick = {
+                                        remoto.id?.let { idLong ->
+                                            val actualizado: ProgresoRemote = remoto.copy(
+                                                observacionDocente = obsRemota.ifBlank { "Validado por docente" },
+                                                validadoPorDocente = true
+                                            )
+                                            progresoViewModel.actualizarProgreso(idLong, actualizado)
+                                        }
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Icon(Icons.Default.Done, contentDescription = null)
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("Validar (PUT)")
+                                }
+                                OutlinedButton(
+                                    onClick = {
+                                        remoto.id?.let { idLong ->
+                                            progresoViewModel.eliminarProgreso(idLong)
+                                        }
+                                    }
+                                ) {
+                                    Icon(Icons.Default.Delete, contentDescription = "Eliminar")
+                                }
                             }
                         }
                     }
@@ -157,7 +172,7 @@ fun DocenteHomeScreen(
 
             item {
                 Text(
-                    text = "Informes de Progreso Locales y Observaciones",
+                    text = "Informes de Progreso y Observaciones",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
