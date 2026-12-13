@@ -1,14 +1,19 @@
 package com.example.miapp.repository
 
+import com.example.miapp.data.remote.MicroservicesClient
 import com.example.miapp.data.remote.ProgresoApiService
-import com.example.miapp.data.remote.ProgresoRetrofitInstance
+import com.example.miapp.model.EstadisticasRemote
 import com.example.miapp.model.ProgresoRemote
 
 class ProgresoRepository(
-    private val api: ProgresoApiService = ProgresoRetrofitInstance.api
+    private val api: ProgresoApiService = MicroservicesClient.productoApi
 ) {
     suspend fun obtenerProgresos(): List<ProgresoRemote> {
         return api.listarProgresos()
+    }
+
+    suspend fun obtenerEstadisticas(): EstadisticasRemote {
+        return api.obtenerEstadisticas()
     }
 
     suspend fun guardarProgreso(progreso: ProgresoRemote): ProgresoRemote {
@@ -24,4 +29,3 @@ class ProgresoRepository(
         return respuesta.isSuccessful
     }
 }
-

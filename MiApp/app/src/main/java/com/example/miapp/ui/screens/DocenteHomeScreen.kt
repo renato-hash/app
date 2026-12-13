@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Done
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -15,6 +16,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.miapp.data.OaEntity
 import com.example.miapp.data.ProgresoEntity
 import com.example.miapp.model.ProgresoRemote
+import com.example.miapp.ui.components.EditarPerfilDialog
 import com.example.miapp.ui.components.SemaforoProgresoCard
 import com.example.miapp.viewmodel.ProgresoViewModel
 
@@ -30,9 +32,23 @@ fun DocenteHomeScreen(
 ) {
     val progresosRemotos by progresoViewModel.progresosList.collectAsState()
     val mensajeRemoto by progresoViewModel.mensajeEstado.collectAsState()
+    var mostrarEditarPerfil by remember { mutableStateOf(false) }
+    var mensajePerfil by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Módulo Docente - 2.° Básico") }) }
+        topBar = {
+            TopAppBar(
+                title = { Text("Panel Docente • 2.° Básico") },
+                actions = {
+                    IconButton(onClick = { mostrarEditarPerfil = true }) {
+                        Icon(
+                            imageVector = Icons.Default.Person,
+                            contentDescription = "Modificar Mi Perfil"
+                        )
+                    }
+                }
+            )
+        }
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
@@ -48,15 +64,24 @@ fun DocenteHomeScreen(
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text(
-                            text = "Panel Pedagógico Reservado",
+                            text = "Resumen Pedagógico del Curso",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "OAs autorizados por UTP: ${oasAutorizados.size} | Local: ${listaProgreso.size} | Servidor: ${progresosRemotos.size}",
+                            text = "Actividades publicadas: ${oasAutorizados.size}  •  Evaluaciones recibidas: ${progresosRemotos.size}",
                             style = MaterialTheme.typography.bodyMedium
                         )
+                        mensajePerfil?.let { msg ->
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = msg,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
                         mensajeRemoto?.let { msg ->
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
@@ -75,13 +100,13 @@ fun DocenteHomeScreen(
                                 onClick = onVerOa,
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Text("Consultar OAs")
+                                Text("Ver Actividades")
                             }
                             OutlinedButton(
                                 onClick = { progresoViewModel.cargarProgresos() },
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Text("Sincronizar API")
+                                Text("Actualizar")
                             }
                         }
                     }
@@ -99,7 +124,7 @@ fun DocenteHomeScreen(
             if (progresosRemotos.isNotEmpty()) {
                 item {
                     Text(
-                        text = "Registros Sincronizados en Microservicio (MySQL)",
+                        text = "Evaluaciones Recibidas del Curso",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -119,19 +144,20 @@ fun DocenteHomeScreen(
                     ) {
                         Column(modifier = Modifier.padding(14.dp)) {
                             Text(
-                                text = "${remoto.estudianteFicticio} • ${remoto.codigoOa}: ${remoto.tituloOa}",
+                                text = "${remoto.estudianteFicticio} • ${remoto.tituloOa}",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "Puntaje: ${remoto.puntajeObtenido}/${remoto.puntajeTotal} (${remoto.porcentajeAvance}%)",
+                                text = "Puntaje obtenido: ${remoto.puntajeObtenido}/${remoto.puntajeTotal} (${remoto.porcentajeAvance}%)",
                                 style = MaterialTheme.typography.bodyMedium
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             OutlinedTextField(
                                 value = obsRemota,
                                 onValueChange = { obsRemota = it },
-                                label = { Text("Observación remota") },
+                                label = { Text("Retroalimentación para el estudiante") },
+                                placeholder = { Text("Escribe un comentario de apoyo...") },
                                 modifier = Modifier.fillMaxWidth()
                             )
                             Spacer(modifier = Modifier.height(8.dp))
@@ -143,7 +169,7 @@ fun DocenteHomeScreen(
                                     onClick = {
                                         remoto.id?.let { idLong ->
                                             val actualizado: ProgresoRemote = remoto.copy(
-                                                observacionDocente = obsRemota.ifBlank { "Validado por docente" },
+                                                observacionDocente = obsRemota.ifBlank { "Revisado por el docente" },
                                                 validadoPorDocente = true
                                             )
                                             progresoViewModel.actualizarProgreso(idLong, actualizado)
@@ -153,7 +179,7 @@ fun DocenteHomeScreen(
                                 ) {
                                     Icon(Icons.Default.Done, contentDescription = null)
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Validar (PUT)")
+                                    Text("Guardar Revisión")
                                 }
                                 OutlinedButton(
                                     onClick = {
@@ -162,7 +188,7 @@ fun DocenteHomeScreen(
                                         }
                                     }
                                 ) {
-                                    Icon(Icons.Default.Delete, contentDescription = "Eliminar")
+                                    Icon(Icons.Default.Delete, contentDescription = "Borrar evaluación")
                                 }
                             }
                         }
@@ -172,7 +198,7 @@ fun DocenteHomeScreen(
 
             item {
                 Text(
-                    text = "Informes de Progreso y Observaciones",
+                    text = "Historial de Revisión Pedagógica",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -182,7 +208,7 @@ fun DocenteHomeScreen(
                 item {
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Text(
-                            text = "Aún no hay evaluaciones rendidas por estudiantes. Cuando un estudiante rinda una prueba, aquí aparecerá su desglose para tu validación pedagógica.",
+                            text = "Aún no hay evaluaciones rendidas por estudiantes. Cuando un alumno complete una actividad, aquí aparecerá su detalle para tu revisión.",
                             modifier = Modifier.padding(16.dp),
                             style = MaterialTheme.typography.bodyMedium
                         )
@@ -209,7 +235,7 @@ fun DocenteHomeScreen(
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "${informe.codigoOa}: ${informe.tituloOa}",
+                                text = informe.tituloOa,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -220,11 +246,11 @@ fun DocenteHomeScreen(
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "Desglose: ${informe.detalleRespuestas}",
+                                text = "Detalle: ${informe.detalleRespuestas}",
                                 style = MaterialTheme.typography.bodySmall
                             )
                             Text(
-                                text = "Fecha/Hora: ${informe.marcaTiempo}",
+                                text = "Fecha: ${informe.marcaTiempo}",
                                 style = MaterialTheme.typography.bodySmall
                             )
 
@@ -233,8 +259,8 @@ fun DocenteHomeScreen(
                             OutlinedTextField(
                                 value = observacionInput,
                                 onValueChange = { observacionInput = it },
-                                label = { Text("Observación pedagógica del docente") },
-                                placeholder = { Text("Ej: Reforzar comprensión lectora...") },
+                                label = { Text("Observación pedagógica") },
+                                placeholder = { Text("Ej: ¡Muy buen trabajo en lectura!...") },
                                 modifier = Modifier.fillMaxWidth()
                             )
 
@@ -247,8 +273,8 @@ fun DocenteHomeScreen(
                                 Icon(Icons.Default.Done, contentDescription = null)
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    if (informe.validadoPorDocente) "Informe Validado (Actualizar)"
-                                    else "Validar y Guardar Observación"
+                                    if (informe.validadoPorDocente) "Revisión Guardada (Actualizar)"
+                                    else "Guardar Observación"
                                 )
                             }
                         }
@@ -261,9 +287,16 @@ fun DocenteHomeScreen(
                     onClick = onVolver,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Volver a Selección de Perfil")
+                    Text("Cerrar Sesión")
                 }
             }
         }
+    }
+
+    if (mostrarEditarPerfil) {
+        EditarPerfilDialog(
+            onDismiss = { mostrarEditarPerfil = false },
+            onPerfilActualizado = { mensaje -> mensajePerfil = mensaje }
+        )
     }
 }

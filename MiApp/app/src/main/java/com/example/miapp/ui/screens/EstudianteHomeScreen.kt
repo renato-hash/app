@@ -163,7 +163,7 @@ fun EstudianteHomeScreen(
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Text(
-                                text = "Aún no tienes actividades publicadas por UTP. Puedes entrar a explorar:",
+                                text = "Aún no tienes actividades publicadas por tu profesor. Puedes entrar a explorar:",
                                 fontSize = tamanoCuerpo,
                                 color = colorTextoPrincipal
                             )
@@ -179,6 +179,13 @@ fun EstudianteHomeScreen(
                 }
             } else {
                 items(oasPublicados) { oa ->
+                    val encabezadoAsignatura = if (oa.codigo.equals(oa.asignatura, ignoreCase = true)) {
+                        "${oa.asignatura.uppercase()} • 2.° BÁSICO"
+                    } else {
+                        "${oa.asignatura.uppercase()} • ${oa.codigo}"
+                    }
+                    val descripcionFormateada = oa.descripcion.trim().replaceFirstChar { it.uppercase() }
+
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(containerColor = fondoTarjeta),
@@ -186,23 +193,23 @@ fun EstudianteHomeScreen(
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Text(
-                                text = "${oa.asignatura.uppercase()} • ${oa.codigo}",
+                                text = encabezadoAsignatura,
                                 style = MaterialTheme.typography.labelLarge,
                                 color = if (modoLecturaFacil) Color(0xFF1A237E) else MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Bold
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = oa.titulo,
+                                text = oa.titulo.trim().replaceFirstChar { it.uppercase() },
                                 fontSize = tamanoTitulo,
                                 lineHeight = (tamanoTitulo.value + 6).sp,
                                 fontWeight = FontWeight.Bold,
                                 color = colorTextoPrincipal
                             )
-                            if (oa.descripcion.isNotBlank()) {
+                            if (descripcionFormateada.isNotBlank()) {
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    text = oa.descripcion,
+                                    text = descripcionFormateada,
                                     fontSize = tamanoCuerpo,
                                     lineHeight = (tamanoCuerpo.value + 6).sp,
                                     color = colorTextoPrincipal
@@ -218,7 +225,7 @@ fun EstudianteHomeScreen(
                             Spacer(modifier = Modifier.height(12.dp))
 
                             AudioDidacticoButton(
-                                textoALeer = "${oa.asignatura}. ${oa.titulo}. ${oa.descripcion}",
+                                textoALeer = "${oa.asignatura}. ${oa.titulo}. $descripcionFormateada",
                                 etiquetaBoton = "Escuchar explicación"
                             )
 
@@ -244,7 +251,7 @@ fun EstudianteHomeScreen(
                     onClick = onVolver,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Volver a Selección de Perfil")
+                    Text("Salir")
                 }
             }
         }
@@ -281,4 +288,3 @@ private fun MedallaItem(
         }
     }
 }
-

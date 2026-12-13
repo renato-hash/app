@@ -1,50 +1,37 @@
+# MPAZ PRO — Aplicación Móvil Educativa (2.° Básico)
 
-
-
-# MPAZ PRO 2.° — Aplicación Móvil Educativa (Android)
-
-## 1. Integrantes del Equipo
-* **[Renato Diaz 1]** — Desarrollo Android (Jetpack Compose, Room, Retrofit, Pruebas Unitarias) y Seguridad JWT.
-* **[Aidmith Ayala 2]** — Microservicio Backend (Spring Boot, MySQL, Docker), Documentación y Gestión Trello.
+Aplicación móvil nativa desarrollada en **Kotlin** y **Jetpack Compose** bajo arquitectura **MVVM**, diseñada para apoyar la gestión curricular, evaluación pedagógica y seguimiento de Objetivos de Aprendizaje (OA) en 2.° Básico.
 
 ---
 
-## 2. Funcionalidades Principales
-Aplicación móvil nativa desarrollada en **Kotlin** y **Jetpack Compose** bajo arquitectura **MVVM**, orientada a la gestión y evaluación de Objetivos de Aprendizaje (OA) para 2.° Básico con persistencia híbrida (Room local + Spring Boot/MySQL remoto):
-
-* **Control de Acceso por Roles:** Navegación diferenciada para **Jefatura UTP**, **Docente** y **Estudiante**.
-* **Módulo Jefatura UTP:** Creación, validación, publicación y deshabilitación de Objetivos de Aprendizaje con control de intentos máximos y trazabilidad.
-* **Módulo Estudiante:** Visualización de OA publicados, asistencia auditiva (*Text-to-Speech*), evaluaciones interactivas con cálculo automático de puntaje y sincronización inmediata con MySQL.
-* **Módulo Docente:** Monitoreo en tiempo real del progreso estudiantil, registro de observaciones pedagógicas (`PUT`) y depuración de registros (`DELETE`).
-* **Seguridad JWT Automatizada:** Interceptor OkHttp en `ProgresoRetrofitInstance` que gestiona e inyecta automáticamente el token `Bearer` en cada petición al backend.
-* **Pruebas Unitarias ($\ge 80\%$ Cobertura):** 13 pruebas unitarias implementadas con **JUnit 4**, **MockK** y **Coroutines Test** sobre `ProgresoRepository`, `ProgresoViewModel` y `LoginViewModel`.
+## Integrantes del Equipo
+* **[Aidmith Ayala]** — Desarrollo Frontend Compose, Arquitectura MVVM y Pruebas Unitarias
+* **[Renato Diaz]** — Integración Microservicios, Seguridad JWT y Recursos Nativos
 
 ---
 
-## 3. Endpoints Utilizados
-
-### Microservicio Propio (`producto-service` — `http://10.0.2.2:9093/`)
-* `POST /auth/login` — Obtención automática de token JWT.
-* `GET /progreso` — Consulta de resultados almacenados en MySQL.
-* `POST /progreso` — Envío de evaluaciones rendidas por el estudiante.
-* `PUT /progreso/{id}` — Actualización de observaciones y validación docente.
-* `DELETE /progreso/{id}` — Eliminación de registros de progreso.
-
-### API Externa
-* `GET https://apis.digital.gob.cl/fl/feriados` — Consulta de feriados legales de Chile para el calendario escolar.
+## Arquitectura y Tecnologías
+* **Lenguaje y UI:** Kotlin + Jetpack Compose (Material Design 3)
+* **Arquitectura:** MVVM (`ViewModel`, `Repository`, `StateFlow`, Room Database local + Retrofit remoto)
+* **Seguridad y Sesión:** Autenticación basada en **JWT** con `SessionManager` (Login, Registro de usuarios, Recuperación de contraseña y Modificación de perfil)
+* **Roles del Sistema:** Administrador, Jefatura UTP, Docente y Estudiante
+* **Recursos Nativos Integrados:**
+    * **Text-to-Speech (`TtsManager`):** Lectura guiada en español (`es-CL` / `es-ES`) para accesibilidad de estudiantes de 2.° Básico.
+    * **Cámara y Galería (`ActivityResultContracts`):** Captura fotográfica con solicitud de permiso `CAMERA` en tiempo de ejecución y selección de material visual desde galería.
 
 ---
 
-## 4. Pasos para Ejecutar la Aplicación
-1. Levantar previamente el backend `producto-service` con Docker (`docker compose up -d --build`) en el puerto `9093`.
-2. Abrir la carpeta `MiApp` en **Android Studio** y sincronizar Gradle.
-3. Para ejecutar las pruebas unitarias y verificar cobertura: clic derecho en `app/src/test/java/com/example/miapp` > **Run 'Tests in com.example.miapp' with Coverage**.
-4. Iniciar un emulador Android (API 26+) y ejecutar la app con **Run (`Shift + F10`)**.
+## Conexión con Microservicios (Backend)
+La aplicación se conecta a 3 microservicios independientes mediante **Retrofit** (compatible con emulador `10.0.2.2` y dispositivo físico USB mediante `adb reverse`):
 
----
+| Microservicio | Puerto | Función Principal |
+| :--- | :---: | :--- |
+| **Auth & Usuarios** | `9091` | Inicio de sesión JWT, registro, recuperación de contraseña y actualización de perfil |
+| **Gestión Académica (OA)** | `9092` | Creación, publicación, deshabilitación y consulta de Objetivos de Aprendizaje |
+| **Progreso y Evaluaciones** | `9093` | Registro de intentos de estudiantes, revisión y retroalimentación docente |
 
-## 5. Compilación y Firma de APK (`Release`)
-La aplicación fue compilada y firmada digitalmente mediante Android Studio (*Build > Generate Signed App Bundle or APK*), dejando los artefactos operativos en el repositorio:
-
-* **Certificado Keystore (`.jks`):** `mpaz_release.jks` (Alias: `mpaz_key`).
-* **APK Firmado:** `app/release/app-release.apk` (tarea `:app:assembleRelease` verificada con `BUILD SUCCESSFUL`).
+### Comandos para dispositivo físico por USB
+```bash
+adb reverse tcp:9091 tcp:9091
+adb reverse tcp:9092 tcp:9092
+adb reverse tcp:9093 tcp:9093

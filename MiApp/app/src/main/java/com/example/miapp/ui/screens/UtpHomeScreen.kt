@@ -30,7 +30,7 @@ fun UtpHomeScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("Jefatura UTP - Administración") })
+            TopAppBar(title = { Text("Jefatura UTP • Gestión Curricular") })
         }
     ) { innerPadding ->
         LazyColumn(
@@ -53,7 +53,7 @@ fun UtpHomeScreen(
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Publicados: $publicados  |  Pendientes/Inactivos: $pendientes",
+                            text = "Publicados: $publicados  •  Pendientes/Inactivos: $pendientes",
                             style = MaterialTheme.typography.bodyMedium
                         )
                     }
@@ -71,7 +71,7 @@ fun UtpHomeScreen(
                     ) {
                         Icon(Icons.Default.Add, contentDescription = null)
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Nuevo OA")
+                        Text("Nueva Actividad")
                     }
                     OutlinedButton(
                         onClick = onVerLista,
@@ -84,7 +84,7 @@ fun UtpHomeScreen(
 
             item {
                 Text(
-                    text = "Revisión y Autorización de OAs",
+                    text = "Revisión y Autorización de Actividades (OA)",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -99,6 +99,12 @@ fun UtpHomeScreen(
                 }
             } else {
                 items(listaOas) { oa ->
+                    val etiquetaAsignatura = if (oa.codigo.equals(oa.asignatura, ignoreCase = true)) {
+                        oa.asignatura.uppercase()
+                    } else {
+                        "${oa.codigo} - ${oa.asignatura}"
+                    }
+
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
@@ -110,7 +116,7 @@ fun UtpHomeScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "${oa.codigo} - ${oa.asignatura}",
+                                    text = etiquetaAsignatura,
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary
@@ -128,11 +134,11 @@ fun UtpHomeScreen(
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Autoría: ${oa.autoria} | Intentos máx.: ${oa.intentosMaximos}",
+                                text = "Autoría: ${oa.autoria}  •  Intentos máx.: ${oa.intentosMaximos}",
                                 style = MaterialTheme.typography.bodySmall
                             )
                             Text(
-                                text = "Trazabilidad: ${oa.trazabilidadUtp}",
+                                text = "Estado: ${oa.trazabilidadUtp}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -152,7 +158,6 @@ fun UtpHomeScreen(
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text("Publicar")
                                 }
-
                                 OutlinedButton(
                                     onClick = { onDeshabilitarOa(oa) },
                                     enabled = oa.estado == "Publicado",
@@ -169,12 +174,11 @@ fun UtpHomeScreen(
             }
 
             item {
-                Spacer(modifier = Modifier.height(8.dp))
                 OutlinedButton(
                     onClick = onVolver,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Cerrar Sesión / Volver")
+                    Text("Cerrar Sesión")
                 }
             }
         }

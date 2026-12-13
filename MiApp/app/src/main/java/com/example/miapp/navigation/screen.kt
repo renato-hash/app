@@ -19,6 +19,7 @@ import com.example.miapp.viewmodel.OaViewModel
 
 sealed class Screen(val route: String) {
     object Login : Screen("login")
+    object AdminHome : Screen("admin_home")
     object SeleccionPerfil : Screen("seleccion_perfil")
     object UtpHome : Screen("utp_home")
     object FormularioOa : Screen("formulario_oa")
@@ -63,9 +64,25 @@ fun AppNavigation() {
     ) {
         composable(Screen.Login.route) {
             LoginScreen(
-                onLoginExitoso = {
-                    navController.navigate(Screen.SeleccionPerfil.route) {
+                onLoginExitoso = { rol ->
+                    val destino = when (rol.uppercase()) {
+                        "ADMIN" -> Screen.AdminHome.route
+                        "UTP" -> Screen.UtpHome.route
+                        "DOCENTE" -> Screen.DocenteHome.route
+                        else -> Screen.EstudianteHome.route
+                    }
+                    navController.navigate(destino) {
                         popUpTo(Screen.Login.route) { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        composable(Screen.AdminHome.route) {
+            AdminHomeScreen(
+                onCerrarSesion = {
+                    navController.navigate(Screen.Login.route) {
+                        popUpTo(0) { inclusive = true }
                     }
                 }
             )
@@ -95,7 +112,11 @@ fun AppNavigation() {
                     oaViewModel.deshabilitarOaUtp(oa)
                 },
                 onVerLista = { navController.navigate(Screen.OaLista.route) },
-                onVolver = { navController.popBackStack() }
+                onVolver = {
+                    navController.navigate(Screen.Login.route) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                }
             )
         }
 
@@ -121,7 +142,11 @@ fun AppNavigation() {
                 onGuardarObservacion = { progresoId, obs ->
                     oaViewModel.registrarObservacionDocente(progresoId, obs)
                 },
-                onVolver = { navController.popBackStack() },
+                onVolver = {
+                    navController.navigate(Screen.Login.route) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                },
                 onVerOa = { navController.navigate(Screen.OaLista.route) }
             )
         }
@@ -136,7 +161,11 @@ fun AppNavigation() {
                     oaSeleccionadoPrueba = oa
                     navController.navigate(Screen.PruebaEstudiante.route)
                 },
-                onVolver = { navController.popBackStack() },
+                onVolver = {
+                    navController.navigate(Screen.Login.route) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                },
                 onVerOa = { navController.navigate(Screen.OaLista.route) }
             )
         }
